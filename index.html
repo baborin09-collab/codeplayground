@@ -28,8 +28,9 @@
       color: #e6edf3;
       border: 1px solid #30363d;
       border-radius: 6px;
-      padding: 6px 12px;
+      padding: 8px 12px;
       cursor: pointer;
+      touch-action: manipulation;
     }
     button.run {
       background: #238636;
@@ -64,24 +65,80 @@
     }
     @media (max-width: 768px) {
       main { grid-template-columns: 1fr; }
-      textarea { border-right: none; border-bottom: 1px solid #30363d; min-height: 240px; }
+      textarea {
+        border-right: none;
+        border-bottom: 1px solid #30363d;
+        min-height: 240px;
+      }
     }
   </style>
 </head>
 <body>
   <header>
     <strong>CODE PLAY</strong>
-    <button onclick="loadPreset('neon')">예제 1: 네온 버튼</button>
-    <button onclick="loadPreset('counter')">예제 2: 클릭 카운터</button>
-    <button onclick="loadPreset('terminal')">예제 3: 터미널</button>
-    <button class="run" onclick="runCode()">실행 (Ctrl+Enter)</button>
+    <button type="button" data-preset="neon">예제 1: 네온 버튼</button>
+    <button type="button" data-preset="counter">예제 2: 클릭 카운터</button>
+    <button type="button" data-preset="terminal">예제 3: 터미널</button>
+    <button type="button" class="run" id="runBtn">실행 (Ctrl+Enter)</button>
   </header>
   <main>
     <textarea id="editor" spellcheck="false"></textarea>
-    <iframe id="preview"></iframe>
+    <iframe id="preview" sandbox="allow-scripts"></iframe>
   </main>
   <script>
     const presets = {
       neon: `<style>
   body { display:grid; place-items:center; height:100vh; margin:0; background:#090d16; }
-  button { padding:16px 32px; font-size:20px; color:#00f5d4; background:transparent; border:2px solid #00f5d
+  button { padding:16px 32px; font-size:20px; color:#00f5d4; background:transparent; border:2px solid #00f5d4; border-radius:10px; cursor:pointer; }
+</style>
+<button onclick="this.textContent='CLICKED!'">NEON</button>`,
+      counter: `<style>
+  body { font-family:sans-serif; display:grid; place-items:center; height:100vh; margin:0; }
+  button { font-size:24px; padding:12px 24px; }
+</style>
+<button id="btn">Count: 0</button>
+<script>
+  let n = 0;
+  const btn = document.getElementById('btn');
+  btn.addEventListener('click', () => { n += 1; btn.textContent = 'Count: ' + n; });
+<\/script>`,
+      terminal: `<style>
+  body { margin:0; padding:16px; background:#0b0f14; color:#7ee787; font-family:monospace; }
+</style>
+<div>$ ready</div>
+<div id="out"></div>
+<script>
+  document.getElementById('out').textContent = '> GitHub Pages OK';
+<\/script>`
+    };
+
+    const editor = document.getElementById('editor');
+    const preview = document.getElementById('preview');
+    const runBtn = document.getElementById('runBtn');
+
+    function loadPreset(name) {
+      editor.value = presets[name] || presets.neon;
+      runCode();
+    }
+
+    function runCode() {
+      preview.srcdoc = editor.value;
+    }
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+    });
+
+    runBtn.addEventListener('click', runCode);
+
+    editor.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        runCode();
+      }
+    });
+
+    loadPreset('neon');
+  </script>
+</body>
+</html>
